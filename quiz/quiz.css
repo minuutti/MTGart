@@ -197,6 +197,35 @@ button:disabled {
   padding: clamp(0.75rem, 2vw, 1.5rem);
 }
 
+.leaderboard-form {
+  margin: 1.25rem 0;
+}
+
+.leaderboard {
+  margin: 1.5rem 0;
+}
+
+.leaderboard h2 {
+  margin: 0 0 0.6rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+.leaderboard ol {
+  margin: 0;
+  padding-left: 1.5rem;
+  color: #d4d6d8;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.7;
+}
+
+.leaderboard .leaderboard-empty {
+  list-style: none;
+  margin-left: -1.5rem;
+  color: #9da2a5;
+}
+
 .question-topline {
   display: flex;
   align-items: baseline;

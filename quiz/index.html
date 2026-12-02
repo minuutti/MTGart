@@ -6,7 +6,7 @@
     <meta name="description" content="Test your Magic: The Gathering art knowledge in the MTG Unframed Art Quiz.">
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
     <title>Art Quiz — MTG Unframed</title>
-    <link rel="stylesheet" href="quiz.css?v=1">
+    <link rel="stylesheet" href="quiz.css?v=2">
 </head>
 <body>
     <header class="quiz-header">
@@ -39,6 +39,11 @@
                 <button class="primary-button" type="submit">Start quiz</button>
             </form>
             <p id="data-error" class="error" role="alert" hidden></p>
+            <section class="leaderboard" aria-labelledby="setup-leaderboard-title">
+                <h2 id="setup-leaderboard-title">Leaderboard</h2>
+                <ol id="setup-leaderboard"></ol>
+                <p class="hint">Scores are saved in this browser only.</p>
+            </section>
         </section>
 
         <section id="question-screen" class="panel question-panel" aria-labelledby="question-title" hidden>
@@ -68,6 +73,17 @@
             <p class="eyebrow">Quiz complete</p>
             <h1 id="results-title">Your results</h1>
             <p id="final-score" class="final-score"></p>
+            <form id="leaderboard-form" class="leaderboard-form">
+                <label for="nickname">Save your score to the leaderboard</label>
+                <input id="nickname" name="nickname" type="text" maxlength="12" autocomplete="nickname" placeholder="Nickname (max 12 characters)" required>
+                <button class="secondary-button" type="submit">Save score</button>
+                <p id="leaderboard-message" class="hint" role="status" aria-live="polite"></p>
+            </form>
+            <section class="leaderboard" aria-labelledby="results-leaderboard-title">
+                <h2 id="results-leaderboard-title">Leaderboard</h2>
+                <ol id="results-leaderboard"></ol>
+                <p class="hint">Scores are saved in this browser only.</p>
+            </section>
             <div id="answer-review" class="answer-review"></div>
             <button id="play-again" class="primary-button" type="button">Play again</button>
         </section>
@@ -76,6 +92,6 @@
     <footer class="quiz-footer">
         <p>Artwork belongs to its respective artists and Wizards of the Coast. This is an unofficial fan project.</p>
     </footer>
-    <script src="quiz.js?v=2"></script>
+    <script src="quiz.js?v=3"></script>
 </body>
 </html>
