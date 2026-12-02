@@ -18,6 +18,18 @@ let quizData = null;
 let questions = [];
 let currentIndex = 0;
 let totalScore = 0;
+let scoreSaved = false;
+
+const LEADERBOARD_KEY = "mtg-unframed-quiz-leaderboard";
+const LEADERBOARD_LIMIT = 20;
+const NICKNAME_MAX_LENGTH = 12;
+const leaderboardForm = document.getElementById("leaderboard-form");
+const nicknameInput = document.getElementById("nickname");
+const leaderboardMessage = document.getElementById("leaderboard-message");
+const leaderboardLists = [
+    document.getElementById("setup-leaderboard"),
+    document.getElementById("results-leaderboard")
+];
 
 function normalizeAnswer(value) {
     return value.normalize("NFKD")
@@ -55,6 +67,89 @@ function isNameCorrect(answer, expected) {
 function isSetCorrect(answer, expected) {
     const normalized = normalizeAnswer(answer);
     return Boolean(normalized) && normalized === normalizeAnswer(expected);
+}
+
+function cleanNickname(value) {
+    return String(value).normalize("NFC")
+        .replace(/[^\p{L}\p{N} _.-]/gu, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, NICKNAME_MAX_LENGTH)
+        .trim();
+}
+
+function insertLeaderboardEntry(entries, entry) {
+    return [...entries, entry]
+        .sort((a, b) =>
+            b.points - a.points ||
+            b.points / b.maxPoints - a.points / a.maxPoints ||
+            a.date.localeCompare(b.date)
+        )
+        .slice(0, LEADERBOARD_LIMIT);
+}
+
+function loadLeaderboard() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(LEADERBOARD_KEY));
+        if (!Array.isArray(saved)) return [];
+        return saved.filter(entry =>
+            entry && typeof entry.nickname === "string" &&
+            Number.isInteger(entry.points) && Number.isInteger(entry.maxPoints) &&
+            entry.maxPoints > 0 && typeof entry.date === "string"
+        ).slice(0, LEADERBOARD_LIMIT);
+    } catch {
+        return [];
+    }
+}
+
+function renderLeaderboards() {
+    const entries = loadLeaderboard();
+    for (const list of leaderboardLists) {
+        const items = entries.map(entry => {
+            const item = document.createElement("li");
+            item.textContent =
+                `${entry.nickname} — ${entry.points} / ${entry.maxPoints} points (${entry.years})`;
+            return item;
+        });
+        if (!items.length) {
+            const empty = document.createElement("li");
+            empty.className = "leaderboard-empty";
+            empty.textContent = "No scores saved yet.";
+            items.push(empty);
+        }
+        list.replaceChildren(...items);
+    }
+}
+
+function saveScore(event) {
+    event.preventDefault();
+    if (scoreSaved) return;
+    const nickname = cleanNickname(nicknameInput.value);
+    if (!nickname) {
+        leaderboardMessage.textContent = "Enter a nickname of up to 12 characters.";
+        return;
+    }
+    const entry = {
+        nickname,
+        points: totalScore,
+        maxPoints: questions.length * 6,
+        years: `${yearFrom.value}–${yearTo.value}`,
+        date: new Date().toISOString()
+    };
+    try {
+        localStorage.setItem(
+            LEADERBOARD_KEY,
+            JSON.stringify(insertLeaderboardEntry(loadLeaderboard(), entry))
+        );
+    } catch {
+        leaderboardMessage.textContent = "Your browser blocked saving the score.";
+        return;
+    }
+    scoreSaved = true;
+    nicknameInput.disabled = true;
+    leaderboardForm.querySelector("button").disabled = true;
+    leaderboardMessage.textContent = `Saved as ${nickname}.`;
+    renderLeaderboards();
 }
 
 function eligibleQuestions(from, to) {
@@ -174,6 +269,11 @@ function renderResults() {
     document.getElementById("final-score").textContent =
         `You scored ${totalScore} out of ${questions.length * 6} points.`;
 
+    nicknameInput.disabled = false;
+    leaderboardForm.querySelector("button").disabled = false;
+    leaderboardMessage.textContent = "";
+    renderLeaderboards();
+
     const review = document.getElementById("answer-review");
     review.replaceChildren();
     questions.forEach((question, index) => {
@@ -201,7 +301,7 @@ function renderResults() {
         review.appendChild(item);
     });
 
-    resultsScreen.querySelector("#play-again").focus();
+    nicknameInput.focus();
 }
 
 function startQuiz(event) {
@@ -229,6 +329,7 @@ function startQuiz(event) {
 
     totalScore = 0;
     currentIndex = 0;
+    scoreSaved = false;
     questions = shuffle(candidates).slice(0, count).map(question => {
         const printing = question.eligiblePrintings[
             Math.floor(Math.random() * question.eligiblePrintings.length)
@@ -259,6 +360,7 @@ async function loadQuizData() {
 yearFrom.addEventListener("change", updateAvailability);
 yearTo.addEventListener("change", updateAvailability);
 setupForm.addEventListener("submit", startQuiz);
+leaderboardForm.addEventListener("submit", saveScore);
 answerForm.addEventListener("submit", event => {
     event.preventDefault();
     if (answerForm.reportValidity()) submitCurrentAnswer();
@@ -275,7 +377,9 @@ document.getElementById("play-again").addEventListener("click", () => {
     resultsScreen.hidden = true;
     setupScreen.hidden = false;
     updateAvailability();
+    renderLeaderboards();
     document.getElementById("setup-title").focus();
 });
 
+renderLeaderboards();
 loadQuizData();

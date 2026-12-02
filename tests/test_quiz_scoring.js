@@ -63,3 +63,14 @@ assert.equal(context.scoreAnswer(question, "Card", "Set Alpha").points, 6);
 assert.equal(context.scoreAnswer(question, "Card", "Set Beta").points, 6);
 assert.equal(context.scoreAnswer(question, "Card", "Set Gamma").points, 5);
 console.log("Quiz multi-set answer tests passed.");
+
+assert.equal(context.cleanNickname("  Jace <b>Beleren</b>12345  "), "Jace bBelere");
+assert.equal(context.cleanNickname("Åke  Ñandú"), "Åke Ñandú");
+assert.equal(context.cleanNickname("<>!!"), "");
+const entry = (nickname, points, date) => ({ nickname, points, maxPoints: 60, years: "2000–2000", date });
+let board = [];
+for (let i = 0; i < 25; i++) board = context.insertLeaderboardEntry(board, entry(`P${i}`, i, `2026-01-${i + 1}`));
+assert.equal(board.length, 20);
+assert.equal(board[0].nickname, "P24");
+assert.equal(context.insertLeaderboardEntry([entry("A", 5, "2026-02-01")], entry("B", 5, "2026-01-01"))[0].nickname, "B");
+console.log("Quiz leaderboard tests passed.");
